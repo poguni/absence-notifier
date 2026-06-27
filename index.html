@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>자리 비움 알리미 | Absence Notifier</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Premium Mesh Gradient Animated Background -->
+  <div class="bg-container">
+    <div class="blob-wrapper">
+      <div class="blob blob-1"></div>
+      <div class="blob blob-2"></div>
+      <div class="blob blob-3"></div>
+    </div>
+  </div>
+  <div class="bg-overlay"></div>
+
+  <!-- Main Container -->
+  <div class="container">
+
+    <!-- 1. Setup Panel (설정 화면) -->
+    <div class="setup-card" id="setupCard">
+      <div class="setup-header">
+        <h1>자리 비움 알리미</h1>
+        <p>자리를 비울 때 화면에 띄울 정보를 설정하세요.</p>
+      </div>
+
+      <!-- Presets Area -->
+      <div class="presets-container">
+        <span class="presets-label">빠른 설정 프리셋</span>
+        <div class="presets-grid">
+          <button type="button" class="preset-btn" data-preset="lunch">
+            <span class="preset-icon">🍲</span>
+            <span>점심 식사</span>
+            <span class="preset-time">+1시간</span>
+          </button>
+          <button type="button" class="preset-btn" data-preset="meeting">
+            <span class="preset-icon">💼</span>
+            <span>회의 중</span>
+            <span class="preset-time">+30분</span>
+          </button>
+          <button type="button" class="preset-btn" data-preset="away">
+            <span class="preset-icon">☕</span>
+            <span>자리 비움</span>
+            <span class="preset-time">+15분</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Settings Form -->
+      <form id="notifierForm">
+        <!-- Schedule / Status Text -->
+        <div class="form-group">
+          <label for="statusInput" class="form-label">일정 / 상태 (가장 크게 표시됨)</label>
+          <div class="input-wrapper">
+            <input type="text" id="statusInput" class="input-field" placeholder="예: 점심 식사 중, 회의 중, 자리 비움" required autocomplete="off">
+          </div>
+        </div>
+
+        <!-- Return Time Selection -->
+        <div class="form-group">
+          <label class="form-label">돌아오는 시간 설정</label>
+          <div class="time-inputs-container">
+            <div class="custom-time-picker">
+              <div class="ampm-toggle">
+                <button type="button" class="ampm-btn" id="ampmAm">오전</button>
+                <button type="button" class="ampm-btn" id="ampmPm">오후</button>
+              </div>
+              <div class="time-nums">
+                <input type="number" id="hourInput" min="1" max="12" class="time-num-input" placeholder="12" required>
+                <span class="time-colon">:</span>
+                <input type="number" id="minInput" min="0" max="59" class="time-num-input" placeholder="00" required>
+              </div>
+            </div>
+            
+            <!-- Quick Adjustment Minutes Buttons -->
+            <div class="quick-times">
+              <button type="button" class="quick-time-btn" data-add="10">+10분</button>
+              <button type="button" class="quick-time-btn" data-add="30">+30분</button>
+              <button type="button" class="quick-time-btn" data-add="60">+1시간</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Other Custom Message -->
+        <div class="form-group">
+          <label for="messageInput" class="form-label">기타 안내 문구</label>
+          <div class="input-wrapper">
+            <input type="text" id="messageInput" class="input-field" placeholder="예: 급한 용무는 연락처로 연락 주세요." autocomplete="off">
+          </div>
+        </div>
+
+        <!-- Start Button -->
+        <button type="submit" class="submit-btn" id="startBtn">
+          <span>알림 화면 시작하기</span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </button>
+      </form>
+    </div>
+
+    <!-- 2. Display View (알림 화면 - Fullscreen) -->
+    <div class="display-screen" id="displayScreen">
+      <!-- Mute/Sound toggle for chime alert -->
+      <div class="sound-indicator" id="soundToggle" title="알림음 토글">
+        <svg id="soundIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        </svg>
+      </div>
+
+      <div class="display-content">
+        <!-- Floating Active Status Badge -->
+        <div class="status-badge">
+          <span class="status-dot"></span>
+          <span>자리 비움 중</span>
+        </div>
+
+        <!-- Major Heading (Schedule Text - LARGEST) -->
+        <h1 class="display-schedule" id="displaySchedule">점심 식사 중</h1>
+
+        <!-- Timer Circle and Countdown -->
+        <div class="timer-container">
+          <svg class="progress-ring-svg" viewBox="0 0 280 280">
+            <defs>
+              <linearGradient id="timer-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#a78bfa" />
+                <stop offset="50%" stop-color="#06b6d4" />
+                <stop offset="100%" stop-color="#ec4899" />
+              </linearGradient>
+            </defs>
+            <!-- Background circle -->
+            <circle class="progress-ring-circle-bg" cx="140" cy="140" r="120" stroke-width="8" fill="transparent" />
+            <!-- Active counting circle -->
+            <circle class="progress-ring-circle" id="progressCircle" cx="140" cy="140" r="120" stroke-width="8" fill="transparent" stroke-linecap="round" />
+          </svg>
+
+          <!-- Inside circle labels -->
+          <div class="timer-text-container">
+            <div class="countdown-timer" id="countdownDisplay">00:00</div>
+            <div class="return-time-label" id="returnTimeLabel">13:30 복귀 예정</div>
+          </div>
+        </div>
+
+        <!-- Custom Guidance Message -->
+        <div class="display-message" id="displayMessage">급한 용무는 연락처로 연락 주세요.</div>
+      </div>
+
+      <!-- Edit / Return Button -->
+      <button type="button" class="back-btn" id="backBtn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+        <span>설정 수정하기</span>
+      </button>
+    </div>
+
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

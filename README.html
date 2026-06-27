@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>개발 문서 | 자리 비움 알리미</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@400;600;700;800&family=Share+Tech+Mono&display=swap">
+  <style>
+    :root {
+      --bg: #090910;
+      --bg-card: rgba(18, 18, 35, 0.45);
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f8fafc;
+      --text-sub: #94a3b8;
+      --primary: #8b5cf6;
+      --primary-light: #c084fc;
+      --cyan: #06b6d4;
+      --orange: #f97316;
+      --code-bg: #030307;
+      --radius: 16px;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      padding: 40px 20px;
+    }
+
+    /* Ambient background blobs */
+    .bg-blobs {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      z-index: -1;
+      filter: blur(120px);
+      opacity: 0.6;
+    }
+    
+    .blob {
+      position: absolute;
+      border-radius: 50%;
+      mix-blend-mode: screen;
+    }
+    
+    .blob-1 {
+      top: 10%;
+      left: 10%;
+      width: 40vw;
+      height: 40vw;
+      background: radial-gradient(circle, rgba(139, 92, 246, 0.3) 0%, rgba(0,0,0,0) 70%);
+    }
+
+    .blob-2 {
+      bottom: 10%;
+      right: 10%;
+      width: 50vw;
+      height: 50vw;
+      background: radial-gradient(circle, rgba(6, 182, 212, 0.25) 0%, rgba(0,0,0,0) 70%);
+    }
+
+    .doc-container {
+      max-width: 900px;
+      margin: 0 auto;
+      background: var(--bg-card);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 50px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 30px;
+      margin-bottom: 40px;
+      text-align: center;
+    }
+
+    h1 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 2.5rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #ffffff 30%, var(--primary-light) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 10px;
+    }
+
+    header p {
+      color: var(--text-sub);
+      font-size: 1.1rem;
+    }
+
+    h2 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.6rem;
+      font-weight: 600;
+      color: var(--cyan);
+      margin-top: 40px;
+      margin-bottom: 20px;
+      border-left: 4px solid var(--primary);
+      padding-left: 15px;
+    }
+
+    h3 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-top: 25px;
+      margin-bottom: 12px;
+    }
+
+    p {
+      color: var(--text-sub);
+      margin-bottom: 20px;
+      font-size: 1.05rem;
+    }
+
+    strong {
+      color: var(--text);
+    }
+
+    ul, ol {
+      margin-left: 20px;
+      margin-bottom: 25px;
+      color: var(--text-sub);
+    }
+
+    li {
+      margin-bottom: 10px;
+      font-size: 1.05rem;
+    }
+
+    /* Highlight badge style */
+    .badge {
+      display: inline-block;
+      background: rgba(139, 92, 246, 0.15);
+      color: var(--primary-light);
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      border: 1px solid rgba(139, 92, 246, 0.3);
+    }
+
+    .badge-cyan {
+      background: rgba(6, 182, 212, 0.15);
+      color: var(--cyan);
+      border: 1px solid rgba(6, 182, 212, 0.3);
+    }
+
+    /* Code Blocks */
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      overflow-x: auto;
+      margin-bottom: 25px;
+      box-shadow: inset 0 2px 8px rgba(0,0,0,0.8);
+    }
+
+    code {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.95rem;
+      color: #cbd5e1;
+    }
+
+    .code-comment {
+      color: #64748b;
+    }
+
+    .code-keyword {
+      color: #f472b6;
+    }
+
+    .code-fn {
+      color: #60a5fa;
+    }
+
+    .code-str {
+      color: #34d399;
+    }
+
+    .code-num {
+      color: #fb923c;
+    }
+
+    /* Steps Layout */
+    .method-card {
+      background: rgba(0, 0, 0, 0.2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+
+    .method-card h3 {
+      margin-top: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .note-box {
+      background: rgba(249, 115, 22, 0.1);
+      border-left: 4px solid var(--orange);
+      padding: 16px;
+      border-radius: 4px;
+      margin-bottom: 25px;
+      color: var(--text-sub);
+    }
+
+    .note-box strong {
+      color: var(--orange);
+    }
+
+    /* Footer styling */
+    footer {
+      text-align: center;
+      margin-top: 50px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      color: var(--text-sub);
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 768px) {
+      .doc-container {
+        padding: 24px;
+      }
+      h1 {
+        font-size: 2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="bg-blobs">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+  </div>
+
+  <div class="doc-container">
+    <header>
+      <h1>자리 비움 알리미 개발 문서</h1>
+      <p>프로젝트 개발 보고서 및 실행 가이드 (README)</p>
+    </header>
+
+    <h2>1. 프로젝트 개요</h2>
+    <p>
+      <strong>자리 비움 알리미 (Absence Notifier)</strong>는 사용자가 잠시 자리를 비웠을 때 모니터 화면에 복귀 시간, 현재 상태 및 남은 시간 카운트다운을 표시해 주는 반응형 웹 유틸리티 앱입니다.
+      모던하고 고급스러운 디자인 테두리와 세련된 애니메이션을 적용하여 다른 사람들이 자리를 비운 사용자의 상태를 직관적으로 이해할 수 있도록 설계했습니다.
+    </p>
+
+    <h3>주요 제공 기능:</h3>
+    <ul>
+      <li><span class="badge">Visual</span> <strong>대형 타이포그래피</strong>: 입력한 일정/상태 글자가 화면에 최대로 웅장하게 떠오르며 가독성 제공.</li>
+      <li><span class="badge">Visual</span> <strong>메쉬 그라데이션</strong>: 천천히 움직이고 커지는 몽환적인 3가지 색상 구체들의 애니메이션 배경.</li>
+      <li><span class="badge">Interactive</span> <strong>원형 게이지 & 카운트다운</strong>: SVG 기반으로 실시간 줄어드는 프로그레스 링 위젯.</li>
+      <li><span class="badge">Interactive</span> <strong>시간 초과 트래커</strong>: 예정 시간이 지나면 카운트업(경과 시간) 모드로 변경되어 지연 시간 누적 표시.</li>
+      <li><span class="badge badge-cyan">Audio</span> <strong>오디오 차임벨</strong>: 종료 순간 브라우저 내장 오실레이터를 이용하여 재생되는 소리 비프음 알람 (음소거 지원).</li>
+      <li><span class="badge badge-cyan">System</span> <strong>화면 잠금 방지</strong>: 디스플레이 대기 스크린이 실행되는 동안 브라우저 잠금 API를 사용하여 절전 전환 차단.</li>
+    </ul>
+
+    <h2>2. 개발 계획</h2>
+    <p>
+      개발 시작 전 수립된 디자인 지침과 계획에 따라 화면을 2가지 영역으로 나누어 구성했습니다:
+    </p>
+    <ol>
+      <li>
+        <strong>설정 화면 (Setup Card)</strong>:
+        입력 편의를 위해 "점심 식사", "회의 참석", "자리 비움"의 기본값 프리셋 버튼을 구현하였고, 직관적인 오전/오후 토글 버튼과 시간/분 숫자 입력 방식을 도입했습니다. 또한 수동으로 10분/30분/1시간 단위를 간편하게 더할 수 있는 퀵 버튼을 배치하여 사용 편의성을 극대화했습니다.
+      </li>
+      <li>
+        <strong>알림 화면 (Away Screen)</strong>:
+        자리를 비웠을 때 완전히 콘텐츠에 집중할 수 있도록 복잡한 설정을 배제하고, 마우스를 화면 밖으로 치우거나 정지했을 때 3초 내에 UI 컨트롤 단추들이 페이드아웃되도록 구축했습니다.
+      </li>
+    </ol>
+
+    <h2>3. 개발 과정</h2>
+    <div class="method-card">
+      <h3>1) CSS 디자인 시스템 설정 (`style.css`)</h3>
+      <p>
+        모든 폰트 패밀리는 구글 웹 폰트(Outfit, Inter, Share Tech Mono)에서 동적으로 불러오도록 정의하였고, 카드 투명도 비율과 미세 테두리에 글래스모피즘 공식을 투입했습니다.
+        움직이는 배경을 표현하기 위해 <code>@keyframes float-blob</code>을 통해 위치 이동과 팽창 축소를 무한 루프로 수행하도록 속성을 배정했습니다.
+      </p>
+    </div>
+
+    <div class="method-card">
+      <h3>2) HTML 구조 형성 (`index.html`)</h3>
+      <p>
+        구조화된 웹을 위해 Form 입력 컴포넌트와 디스플레이 화면을 하나의 HTML 바디 내에 구조적으로 분리하여 감쌌습니다.
+        동적으로 렌더링해야 하는 원형 게이지 위젯의 크기(280x280)와 수학적 둘레값(753.98)을 미리 하드코딩하지 않고 SVG 속성으로 맞춰 반응형 스케일링이 가능하도록 작성했습니다.
+      </p>
+    </div>
+
+    <div class="method-card">
+      <h3>3) 자바스크립트 로직 코딩 (`app.js`)</h3>
+      <p>
+        로컬 파일 더블 클릭(<code>file://</code> 프로토콜) 시 브라우저의 CORS 보안 정책으로 스크립트 실행이 차단되는 현상을 해결하기 위해 <code>type="module"</code> 종속성을 완전히 제거하고 표준 스크립트로 개정했습니다.
+        또한 로컬 스토리지 데이터 동기화와 타겟 복귀 시간 차이를 실시간으로 계산하는 타임 인터벌 루프를 적용했습니다.
+      </p>
+    </div>
+
+    <h2>4. 핵심 소스 코드 하이라이트</h2>
+    
+    <h3>차임 소리 합성 (Web Audio API)</h3>
+    <p>사운드 음원 파일 없이 코드만으로 소리를 만들어냅니다.</p>
+    <pre><code><span class="code-comment">// 브라우저 오디오 컨텍스트 구동</span>
+<span class="code-keyword">const</span> AudioContext = window.AudioContext || window.webkitAudioContext;
+<span class="code-keyword">const</span> ctx = <span class="code-keyword">new</span> <span class="code-fn">AudioContext</span>();
+<span class="code-keyword">const</span> now = ctx.currentTime;
+
+<span class="code-comment">// 사인파 발진기 생성 및 재생</span>
+<span class="code-keyword">const</span> osc = ctx.<span class="code-fn">createOscillator</span>();
+<span class="code-keyword">const</span> gainNode = ctx.<span class="code-fn">createGain</span>();
+osc.type = <span class="code-str">'sine'</span>;
+osc.frequency.<span class="code-fn">setValueAtTime</span>(<span class="code-num">659.25</span>, now); <span class="code-comment">// E5 주파수</span>
+
+gainNode.gain.<span class="code-fn">setValueAtTime</span>(<span class="code-num">0</span>, now);
+gainNode.gain.<span class="code-fn">linearRampToValueAtTime</span>(<span class="code-num">0.2</span>, now + <span class="code-num">0.05</span>); <span class="code-comment">// Attack</span>
+gainNode.gain.<span class="code-fn">exponentialRampToValueAtTime</span>(<span class="code-num">0.0001</span>, now + duration); <span class="code-comment">// Decay</span></code></pre>
+
+    <h3>화면 꺼짐 방지 잠금 (Wake Lock API)</h3>
+    <pre><code><span class="code-comment">// 화면 잠금 활성화</span>
+<span class="code-keyword">let</span> wakeLock = <span class="code-keyword">null</span>;
+<span class="code-keyword">async</span> <span class="code-keyword">function</span> <span class="code-fn">requestWakeLock</span>() {
+  <span class="code-keyword">if</span> (<span class="code-str">'wakeLock'</span> <span class="code-keyword">in</span> navigator) {
+    wakeLock = <span class="code-keyword">await</span> navigator.wakeLock.<span class="code-fn">request</span>(<span class="code-str">'screen'</span>);
+  }
+}</code></pre>
+
+    <h2>5. 다른 컴퓨터에서 실행 방법</h2>
+    <p>
+      이 프로그램은 완전한 순수 웹 프론트엔드로 짜여 있어 다른 장소에서도 파일 전송만으로 실행할 수 있습니다.
+    </p>
+
+    <div class="method-card">
+      <h3>방법 A: index.html 더블 클릭 (무설치 즉시 사용)</h3>
+      <p>
+        1. <strong>index.html, style.css, app.js</strong> 세 파일을 한 곳에 담아 USB 등으로 옮깁니다.<br>
+        2. 대상 컴퓨터에서 <code>index.html</code> 파일을 더블 클릭하여 크롬이나 엣지 등 현대적인 브라우저로 엽니다.
+      </p>
+      <div class="note-box">
+        <strong>⚠️ 알림:</strong> 이 방식은 아주 간편하지만 브라우저 보안 규정상 <code>file://</code> 경로 주소(오프라인 파일 열기)에서는 <strong>Wake Lock(화면 유지)</strong> 및 <strong>차임 소리 재생</strong> 기능 일부가 비활성화될 수 있습니다. 모든 고급 기술을 그대로 사용하려면 아래의 서버 가동 방식을 이용해 주십시오.
+      </div>
+    </div>
+
+    <div class="method-card">
+      <h3>방법 B: Node.js + Vite 개발용 서버 실행 (추천)</h3>
+      <p>Node.js 환경을 구동하여 완전히 표준화된 로컬 웹 포트로 배포 및 실행하는 방법입니다.</p>
+      <ol>
+        <li>타겟 PC에 <strong>Node.js</strong>(v18 이상 권장)를 설치합니다.</li>
+        <li>개발 프로젝트 디렉토리 전체를 대상 컴퓨터로 전달합니다.</li>
+        <li>터미널을 켜고 해당 폴더로 진입 후, 종속성 라이브러리를 설치합니다.
+          <pre><code>npm install</code></pre>
+        </li>
+        <li>설치가 성공적으로 끝났다면 로컬 데브 웹 호스트를 작동시킵니다.
+          <pre><code>npm run dev</code></pre>
+        </li>
+        <li>표시되는 <code>http://localhost:5173</code> 로컬 주소를 크롬 등 웹 브라우저 주소창에 적어 접속합니다.</li>
+      </ol>
+    </div>
+
+    <div class="method-card">
+      <h3>방법 C: 파이썬(Python)의 기본 모듈 구동 서버 실행</h3>
+      <p>Node.js 설치는 없지만 컴퓨터에 파이썬 언어가 설치되어 있는 경우 사용합니다.</p>
+      <ol>
+        <li>터미널에서 프로젝트의 html 파일이 든 위치로 이동합니다.</li>
+        <li>콘솔창에 아래 명령어 중 하나를 쳐서 8000번 가상 포트로 정적 서버를 즉시 오픈합니다.
+          <pre><code>python -m http.server 8000</code></pre>
+        </li>
+        <li>브라우저 주소창을 열어 <code>http://localhost:8000</code>을 타이핑하여 작동 화면을 감상합니다.</li>
+      </ol>
+    </div>
+
+    <footer>
+      <p>Absence Notifier Developer Documentation &copy; 2026. Made with Google DeepMind Antigravity.</p>
+    </footer>
+  </div>
+
+</body>
+</html>

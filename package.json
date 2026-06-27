@@ -1,0 +1,14 @@
+{
+  "name": "absence-notifier",
+  "version": "1.0.0",
+  "private": true,
+  "description": "자리 비움 알리미 | Absence Notifier",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "vite": "^5.2.0"
+  }
+}
